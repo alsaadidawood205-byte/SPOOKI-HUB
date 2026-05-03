@@ -1,0 +1,1062 @@
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/Mohammed-12344/-/refs/heads/main/nasfl.lua"))()
+workspace.FallenPartsDestroyHeight = -math.huge
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- ========== واجهة جديدة بتصميم عصري ==========
+local Window = Library:MakeWindow({
+    Title = "ŜƤỖỖЌĮ ĤǗƁ",
+    SubTitle = "ᴍᴀɪɴ ᴍᴇɴᴜ",
+    LoadText = "Loading Moon X Hub...",
+    Flags = "MoonXHub"
+})
+
+-- زر تصغير الواجهة بتصميم جديد
+Window:AddMinimizeButton({
+    Button = {
+        Image = 'rbxassetid://107445924794238',
+        BackgroundTransparency = 0,
+        BackgroundColor3 = Color3.fromRGB(25, 25, 35),
+        Size = UDim2.new(0, 40, 0, 40),
+    },
+    Corner = { CornerRadius = UDim.new(0, 12) },
+})
+
+-- دالة إشعارات بتصميم جديد
+local function Notify(title, text, duration)
+    duration = duration or 3
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = title,
+        Text = text,
+        Duration = duration,
+        Icon = "rbxassetid://10747321072"
+    })
+end
+
+-- ========== تبويب رئسي ==========
+-- ===================== 1. تبويب المعلومات =====================
+local InfoTab = Window:MakeTab({ Title = "المعلومات", Icon = "rbxassetid://15309138473" })
+
+InfoTab:AddSection({ "معلومات السكربت" })
+InfoTab:AddParagraph({ "المطور:", "مهند" })
+InfoTab:AddParagraph({ "اسم السكربت:", "ZaRo HUB" })
+InfoTab:AddParagraph({ "أنت تستخدم:", "ZaRo HUB" })
+InfoTab:AddParagraph({"الهاك المستخدم:", identifyexecutor and identifyexecutor() or "غير معروف"})
+
+InfoTab:AddSection({ "إعادة الانضمام" })
+InfoTab:AddButton({
+    Name = "إعادة الانضمام",
+    Callback = function()
+        local TeleportService = game:GetService("TeleportService")
+        TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, Players.LocalPlayer)
+    end
+})
+
+
+-- ========== تبويب الأسماء والبايو (تصميم جديد) ==========
+local NameTab = Window:MakeTab({ 
+    Title = "𖣔 الاسماء", 
+    Icon = "rbxassetid://10747830374" 
+})
+
+-- قسم التلوين
+NameTab:AddSection({ 
+    Name = "🎨 تلوين الاسم والبايو", 
+    Icon = "rbxassetid://10709782758" 
+})
+
+local NameRemote = ReplicatedStorage:WaitForChild("RE"):WaitForChild("1RPNam1eColo1r")
+
+local t = 0
+local rainbowSpeed = 2
+local nameRainbow = false
+local bioRainbow = false
+local nameFast = false
+local bioFast = false
+
+local function updateRainbow(dt)
+    t = t + dt
+    local speed = nameFast and 20 or rainbowSpeed
+    local r = math.sin(t * speed) * 0.5 + 0.5
+    local g = math.sin(t * speed + 2) * 0.5 + 0.5
+    local b = math.sin(t * speed + 4) * 0.5 + 0.5
+    local rainbow = Color3.new(r, g, b)
+
+    if nameRainbow or nameFast then
+        pcall(function()
+            NameRemote:FireServer("PickingRPNameColor", rainbow)
+        end)
+    end
+    if bioRainbow or bioFast then
+        pcall(function()
+            NameRemote:FireServer("PickingRPBioColor", rainbow)
+        end)
+    end
+end
+
+RunService.RenderStepped:Connect(updateRainbow)
+
+NameTab:AddSlider({
+    Name = "⚡ سرعة التلوين",
+    Min = 0.1,
+    Max = 10,
+    Default = 2,
+    Increment = 0.1,
+    Callback = function(value)
+        rainbowSpeed = value
+    end
+})
+
+NameTab:AddToggle({
+    Name = "🌈 تلوين الاسم (قوس قزح)",
+    Default = false,
+    Callback = function(state)
+        nameRainbow = state
+        if state then Notify("Moon X Hub", "✓ تم تفعيل تلوين الاسم") end
+    end
+})
+
+NameTab:AddToggle({
+    Name = "✨ تلوين البايو (قوس قزح)",
+    Default = false,
+    Callback = function(state)
+        bioRainbow = state
+        if state then Notify("Moon X Hub", "✓ تم تفعيل تلوين البايو") end
+    end
+})
+
+-- قسم الزخرفة
+NameTab:AddSection({ 
+    Name = "✍️ زخرفة الاسم والبايو", 
+    Icon = "rbxassetid://10723345088" 
+})
+
+local RemoteText = ReplicatedStorage:WaitForChild("RE"):WaitForChild("1RPNam1eTex1t")
+local selectedBio = ""
+local selectedName = ""
+
+NameTab:AddTextBox({
+    Name = "📝 النص المطلوب للبايو",
+    PlaceholderText = "اكتب نص البايو هنا...",
+    Callback = function(Value)
+        selectedBio = Value
+    end
+})
+
+NameTab:AddTextBox({
+    Name = "🏷️ النص المطلوب للاسم",
+    PlaceholderText = "اكتب نص الاسم هنا...",
+    Callback = function(Value)
+        selectedName = Value
+    end
+})
+
+-- دوال الزخرفة المحسنة
+local activeLoop = nil
+
+local function stopLoop()
+    if activeLoop then
+        activeLoop = false
+        activeLoop = nil
+    end
+end
+
+local function startLoop(textSource, remoteName, reverse)
+    stopLoop()
+    local running = true
+    activeLoop = function() running = false end
+    
+    task.spawn(function()
+        while running do
+            local text = textSource()
+            if text ~= "" then
+                -- كتابة حرف بحرف
+                for i = 1, #text do
+                    if not running then break end
+                    pcall(function()
+                        RemoteText:FireServer(remoteName, string.sub(text, 1, i))
+                    end)
+                    task.wait(0.08)
+                end
+                -- اذا كان الوضع سريع (مع عكس)
+                if reverse then
+                    for i = #text - 1, 1, -1 do
+                        if not running then break end
+                        pcall(function()
+                            RemoteText:FireServer(remoteName, string.sub(text, 1, i))
+                        end)
+                        task.wait(0.05)
+                    end
+                end
+            else
+                task.wait(0.3)
+            end
+        end
+    end)
+end
+
+NameTab:AddToggle({
+    Name = "🐢 زخرفة البايو (بطيء)",
+    Default = false,
+    Callback = function(state)
+        if state then
+            startLoop(function() return selectedBio end, "RolePlayBio", false)
+        else
+            stopLoop()
+        end
+    end
+})
+
+NameTab:AddToggle({
+    Name = "🐇 زخرفة البايو (سريع ذهاب وإياب)",
+    Default = false,
+    Callback = function(state)
+        if state then
+            startLoop(function() return selectedBio end, "RolePlayBio", true)
+        else
+            stopLoop()
+        end
+    end
+})
+
+NameTab:AddToggle({
+    Name = "🐢 زخرفة الاسم (بطيء)",
+    Default = false,
+    Callback = function(state)
+        if state then
+            startLoop(function() return selectedName end, "RolePlayName", false)
+        else
+            stopLoop()
+        end
+    end
+})
+
+NameTab:AddToggle({
+    Name = "🐇 زخرفة الاسم (سريع ذهاب وإياب)",
+    Default = false,
+    Callback = function(state)
+        if state then
+            startLoop(function() return selectedName end, "RolePlayName", true)
+        else
+            stopLoop()
+        end
+    end
+})
+
+-- ========== قسم سبام الأسماء ==========
+NameTab:AddSection({ 
+    Name = "🔄 سبام اسماء", 
+    Icon = "rbxassetid://10734933966" 
+})
+
+local NameSpamActive = false
+local NameSpamSpeed = 5
+local NamesList = {"", "", "", "", ""}
+
+NameTab:AddTextBox({Name = "📌 الاسم الأول", PlaceholderText = "اسم 1", TextDisappear = true, Callback = function(v) NamesList[1] = v end})
+NameTab:AddTextBox({Name = "📌 الاسم الثاني", PlaceholderText = "اسم 2", TextDisappear = true, Callback = function(v) NamesList[2] = v end})
+NameTab:AddTextBox({Name = "📌 الاسم الثالث", PlaceholderText = "اسم 3", TextDisappear = true, Callback = function(v) NamesList[3] = v end})
+NameTab:AddTextBox({Name = "📌 الاسم الرابع", PlaceholderText = "اسم 4", TextDisappear = true, Callback = function(v) NamesList[4] = v end})
+NameTab:AddTextBox({Name = "📌 الاسم الخامس", PlaceholderText = "اسم 5", TextDisappear = true, Callback = function(v) NamesList[5] = v end})
+
+NameTab:AddSlider({
+    Name = "⚡ سرعة السبام (كلما زاد الرقم زادت السرعة)",
+    Min = 1,
+    Max = 100,
+    Default = 5,
+    Increment = 1,
+    Callback = function(v)
+        NameSpamSpeed = v
+    end
+})
+
+NameTab:AddToggle({
+    Name = "▶️ تشغيل سبام الأسماء",
+    Default = false,
+    Callback = function(state)
+        NameSpamActive = state
+        if state then
+            Notify("Moon X Hub", "✓ تم تشغيل سبام الأسماء")
+            task.spawn(function()
+                while NameSpamActive do
+                    for _, name in ipairs(NamesList) do
+                        if not NameSpamActive then break end
+                        if name ~= "" then
+                            pcall(function()
+                                RemoteText:FireServer("RolePlayName", name)
+                            end)
+                            task.wait(1 / NameSpamSpeed)
+                        end
+                    end
+                end
+            end)
+        else
+            Notify("Moon X Hub", "✗ تم ايقاف سبام الأسماء")
+        end
+    end
+})
+
+-- ========== قسم سبام البايو ==========
+NameTab:AddSection({ 
+    Name = "🔄 سبام بايو", 
+    Icon = "rbxassetid://10734933966" 
+})
+
+local BioSpamActive = false
+local BioSpamSpeed = 5
+local BiosList = {"", "", "", "", ""}
+
+NameTab:AddTextBox({Name = "📝 البايو الأول", PlaceholderText = "بايو 1", TextDisappear = true, Callback = function(v) BiosList[1] = v end})
+NameTab:AddTextBox({Name = "📝 البايو الثاني", PlaceholderText = "بايو 2", TextDisappear = true, Callback = function(v) BiosList[2] = v end})
+NameTab:AddTextBox({Name = "📝 البايو الثالث", PlaceholderText = "بايو 3", TextDisappear = true, Callback = function(v) BiosList[3] = v end})
+NameTab:AddTextBox({Name = "📝 البايو الرابع", PlaceholderText = "بايو 4", TextDisappear = true, Callback = function(v) BiosList[4] = v end})
+NameTab:AddTextBox({Name = "📝 البايو الخامس", PlaceholderText = "بايو 5", TextDisappear = true, Callback = function(v) BiosList[5] = v end})
+
+NameTab:AddSlider({
+    Name = "⚡ سرعة السبام (كلما زاد الرقم زادت السرعة)",
+    Min = 1,
+    Max = 100,
+    Default = 5,
+    Increment = 1,
+    Callback = function(v)
+        BioSpamSpeed = v
+    end
+})
+
+NameTab:AddToggle({
+    Name = "▶️ تشغيل سبام البايو",
+    Default = false,
+    Callback = function(state)
+        BioSpamActive = state
+        if state then
+            Notify("Moon X Hub", "✓ تم تشغيل سبام البايو")
+            task.spawn(function()
+                while BioSpamActive do
+                    for _, bio in ipairs(BiosList) do
+                        if not BioSpamActive then break end
+                        if bio ~= "" then
+                            pcall(function()
+                                RemoteText:FireServer("RolePlayBio", bio)
+                            end)
+                            task.wait(1 / BioSpamSpeed)
+                        end
+                    end
+                end
+            end)
+        else
+            Notify("Moon X Hub", "✗ تم ايقاف سبام البايو")
+        end
+    end
+})
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/Mohammed-12344/-/refs/heads/main/nasfl.lua"))()
+workspace.FallenPartsDestroyHeight = -math.huge
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- ========== واجهة جديدة بتصميم عصري ==========
+local Window = Library:MakeWindow({
+    Title = "ŜƤỖỖЌĮ ĤǗƁ",
+    SubTitle = "ᴍᴀɪɴ ᴍᴇɴᴜ",
+    LoadText = "Loading Moon X Hub...",
+    Flags = "MoonXHub"
+})
+
+-- زر تصغير الواجهة بتصميم جديد
+Window:AddMinimizeButton({
+    Button = {
+        Image = 'rbxassetid://107445924794238',
+        BackgroundTransparency = 0,
+        BackgroundColor3 = Color3.fromRGB(25, 25, 35),
+        Size = UDim2.new(0, 40, 0, 40),
+    },
+    Corner = { CornerRadius = UDim.new(0, 12) },
+})
+
+-- دالة إشعارات بتصميم جديد
+local function Notify(title, text, duration)
+    duration = duration or 3
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = title,
+        Text = text,
+        Duration = duration,
+        Icon = "rbxassetid://10747321072"
+    })
+end
+
+-- ========== تبويب رئسي ==========
+-- ===================== 1. تبويب المعلومات =====================
+local InfoTab = Window:MakeTab({ Title = "المعلومات", Icon = "rbxassetid://15309138473" })
+
+InfoTab:AddSection({ "معلومات السكربت" })
+InfoTab:AddParagraph({ "المطور:", "مهند" })
+InfoTab:AddParagraph({ "اسم السكربت:", "ZaRo HUB" })
+InfoTab:AddParagraph({ "أنت تستخدم:", "ZaRo HUB" })
+InfoTab:AddParagraph({"الهاك المستخدم:", identifyexecutor and identifyexecutor() or "غير معروف"})
+
+InfoTab:AddSection({ "إعادة الانضمام" })
+InfoTab:AddButton({
+    Name = "إعادة الانضمام",
+    Callback = function()
+        local TeleportService = game:GetService("TeleportService")
+        TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, Players.LocalPlayer)
+    end
+})
+
+
+-- ========== تبويب الأسماء والبايو (تصميم جديد) ==========
+local NameTab = Window:MakeTab({ 
+    Title = "𖣔 الاسماء", 
+    Icon = "rbxassetid://10747830374" 
+})
+
+-- قسم التلوين
+NameTab:AddSection({ 
+    Name = "🎨 تلوين الاسم والبايو", 
+    Icon = "rbxassetid://10709782758" 
+})
+
+local NameRemote = ReplicatedStorage:WaitForChild("RE"):WaitForChild("1RPNam1eColo1r")
+
+local t = 0
+local rainbowSpeed = 2
+local nameRainbow = false
+local bioRainbow = false
+local nameFast = false
+local bioFast = false
+
+local function updateRainbow(dt)
+    t = t + dt
+    local speed = nameFast and 20 or rainbowSpeed
+    local r = math.sin(t * speed) * 0.5 + 0.5
+    local g = math.sin(t * speed + 2) * 0.5 + 0.5
+    local b = math.sin(t * speed + 4) * 0.5 + 0.5
+    local rainbow = Color3.new(r, g, b)
+
+    if nameRainbow or nameFast then
+        pcall(function()
+            NameRemote:FireServer("PickingRPNameColor", rainbow)
+        end)
+    end
+    if bioRainbow or bioFast then
+        pcall(function()
+            NameRemote:FireServer("PickingRPBioColor", rainbow)
+        end)
+    end
+end
+
+RunService.RenderStepped:Connect(updateRainbow)
+
+NameTab:AddSlider({
+    Name = "⚡ سرعة التلوين",
+    Min = 0.1,
+    Max = 10,
+    Default = 2,
+    Increment = 0.1,
+    Callback = function(value)
+        rainbowSpeed = value
+    end
+})
+
+NameTab:AddToggle({
+    Name = "🌈 تلوين الاسم (قوس قزح)",
+    Default = false,
+    Callback = function(state)
+        nameRainbow = state
+        if state then Notify("Moon X Hub", "✓ تم تفعيل تلوين الاسم") end
+    end
+})
+
+NameTab:AddToggle({
+    Name = "✨ تلوين البايو (قوس قزح)",
+    Default = false,
+    Callback = function(state)
+        bioRainbow = state
+        if state then Notify("Moon X Hub", "✓ تم تفعيل تلوين البايو") end
+    end
+})
+
+-- قسم الزخرفة
+NameTab:AddSection({ 
+    Name = "✍️ زخرفة الاسم والبايو", 
+    Icon = "rbxassetid://10723345088" 
+})
+
+local RemoteText = ReplicatedStorage:WaitForChild("RE"):WaitForChild("1RPNam1eTex1t")
+local selectedBio = ""
+local selectedName = ""
+
+NameTab:AddTextBox({
+    Name = "📝 النص المطلوب للبايو",
+    PlaceholderText = "اكتب نص البايو هنا...",
+    Callback = function(Value)
+        selectedBio = Value
+    end
+})
+
+NameTab:AddTextBox({
+    Name = "🏷️ النص المطلوب للاسم",
+    PlaceholderText = "اكتب نص الاسم هنا...",
+    Callback = function(Value)
+        selectedName = Value
+    end
+})
+
+-- دوال الزخرفة المحسنة
+local activeLoop = nil
+
+local function stopLoop()
+    if activeLoop then
+        activeLoop = false
+        activeLoop = nil
+    end
+end
+
+local function startLoop(textSource, remoteName, reverse)
+    stopLoop()
+    local running = true
+    activeLoop = function() running = false end
+    
+    task.spawn(function()
+        while running do
+            local text = textSource()
+            if text ~= "" then
+                -- كتابة حرف بحرف
+                for i = 1, #text do
+                    if not running then break end
+                    pcall(function()
+                        RemoteText:FireServer(remoteName, string.sub(text, 1, i))
+                    end)
+                    task.wait(0.08)
+                end
+                -- اذا كان الوضع سريع (مع عكس)
+                if reverse then
+                    for i = #text - 1, 1, -1 do
+                        if not running then break end
+                        pcall(function()
+                            RemoteText:FireServer(remoteName, string.sub(text, 1, i))
+                        end)
+                        task.wait(0.05)
+                    end
+                end
+            else
+                task.wait(0.3)
+            end
+        end
+    end)
+end
+
+NameTab:AddToggle({
+    Name = "🐢 زخرفة البايو (بطيء)",
+    Default = false,
+    Callback = function(state)
+        if state then
+            startLoop(function() return selectedBio end, "RolePlayBio", false)
+        else
+            stopLoop()
+        end
+    end
+})
+
+NameTab:AddToggle({
+    Name = "🐇 زخرفة البايو (سريع ذهاب وإياب)",
+    Default = false,
+    Callback = function(state)
+        if state then
+            startLoop(function() return selectedBio end, "RolePlayBio", true)
+        else
+            stopLoop()
+        end
+    end
+})
+
+NameTab:AddToggle({
+    Name = "🐢 زخرفة الاسم (بطيء)",
+    Default = false,
+    Callback = function(state)
+        if state then
+            startLoop(function() return selectedName end, "RolePlayName", false)
+        else
+            stopLoop()
+        end
+    end
+})
+
+NameTab:AddToggle({
+    Name = "🐇 زخرفة الاسم (سريع ذهاب وإياب)",
+    Default = false,
+    Callback = function(state)
+        if state then
+            startLoop(function() return selectedName end, "RolePlayName", true)
+        else
+            stopLoop()
+        end
+    end
+})
+
+-- ========== قسم سبام الأسماء ==========
+NameTab:AddSection({ 
+    Name = "🔄 سبام اسماء", 
+    Icon = "rbxassetid://10734933966" 
+})
+
+local NameSpamActive = false
+local NameSpamSpeed = 5
+local NamesList = {"", "", "", "", ""}
+
+NameTab:AddTextBox({Name = "📌 الاسم الأول", PlaceholderText = "اسم 1", TextDisappear = true, Callback = function(v) NamesList[1] = v end})
+NameTab:AddTextBox({Name = "📌 الاسم الثاني", PlaceholderText = "اسم 2", TextDisappear = true, Callback = function(v) NamesList[2] = v end})
+NameTab:AddTextBox({Name = "📌 الاسم الثالث", PlaceholderText = "اسم 3", TextDisappear = true, Callback = function(v) NamesList[3] = v end})
+NameTab:AddTextBox({Name = "📌 الاسم الرابع", PlaceholderText = "اسم 4", TextDisappear = true, Callback = function(v) NamesList[4] = v end})
+NameTab:AddTextBox({Name = "📌 الاسم الخامس", PlaceholderText = "اسم 5", TextDisappear = true, Callback = function(v) NamesList[5] = v end})
+
+NameTab:AddSlider({
+    Name = "⚡ سرعة السبام (كلما زاد الرقم زادت السرعة)",
+    Min = 1,
+    Max = 100,
+    Default = 5,
+    Increment = 1,
+    Callback = function(v)
+        NameSpamSpeed = v
+    end
+})
+
+NameTab:AddToggle({
+    Name = "▶️ تشغيل سبام الأسماء",
+    Default = false,
+    Callback = function(state)
+        NameSpamActive = state
+        if state then
+            Notify("Moon X Hub", "✓ تم تشغيل سبام الأسماء")
+            task.spawn(function()
+                while NameSpamActive do
+                    for _, name in ipairs(NamesList) do
+                        if not NameSpamActive then break end
+                        if name ~= "" then
+                            pcall(function()
+                                RemoteText:FireServer("RolePlayName", name)
+                            end)
+                            task.wait(1 / NameSpamSpeed)
+                        end
+                    end
+                end
+            end)
+        else
+            Notify("Moon X Hub", "✗ تم ايقاف سبام الأسماء")
+        end
+    end
+})
+
+-- ========== قسم سبام البايو ==========
+NameTab:AddSection({ 
+    Name = "🔄 سبام بايو", 
+    Icon = "rbxassetid://10734933966" 
+})
+
+local BioSpamActive = false
+local BioSpamSpeed = 5
+local BiosList = {"", "", "", "", ""}
+
+NameTab:AddTextBox({Name = "📝 البايو الأول", PlaceholderText = "بايو 1", TextDisappear = true, Callback = function(v) BiosList[1] = v end})
+NameTab:AddTextBox({Name = "📝 البايو الثاني", PlaceholderText = "بايو 2", TextDisappear = true, Callback = function(v) BiosList[2] = v end})
+NameTab:AddTextBox({Name = "📝 البايو الثالث", PlaceholderText = "بايو 3", TextDisappear = true, Callback = function(v) BiosList[3] = v end})
+NameTab:AddTextBox({Name = "📝 البايو الرابع", PlaceholderText = "بايو 4", TextDisappear = true, Callback = function(v) BiosList[4] = v end})
+NameTab:AddTextBox({Name = "📝 البايو الخامس", PlaceholderText = "بايو 5", TextDisappear = true, Callback = function(v) BiosList[5] = v end})
+
+NameTab:AddSlider({
+    Name = "⚡ سرعة السبام (كلما زاد الرقم زادت السرعة)",
+    Min = 1,
+    Max = 100,
+    Default = 5,
+    Increment = 1,
+    Callback = function(v)
+        BioSpamSpeed = v
+    end
+})
+
+NameTab:AddToggle({
+    Name = "▶️ تشغيل سبام البايو",
+    Default = false,
+    Callback = function(state)
+        BioSpamActive = state
+        if state then
+            Notify("Moon X Hub", "✓ تم تشغيل سبام البايو")
+            task.spawn(function()
+                while BioSpamActive do
+                    for _, bio in ipairs(BiosList) do
+                        if not BioSpamActive then break end
+                        if bio ~= "" then
+                            pcall(function()
+                                RemoteText:FireServer("RolePlayBio", bio)
+                            end)
+                            task.wait(1 / BioSpamSpeed)
+                        end
+                    end
+                end
+            end)
+        else
+            Notify("Moon X Hub", "✗ تم ايقاف سبام البايو")
+        end
+    end
+})
+
+
+    Name = "𝐌𝐎𝐎𝐍 𝐗 𝐇𝐔𝐁\n▬▬▬▬▬▬▬▬▬▬▬▬\nالاصدار: 2.0\nالمطور: ZaRo\n▬▬▬▬▬▬▬▬▬▬▬▬\n✓ جميع الحقوق محفوظة"
+})
+
+InfoTab:AddButton({
+    Name = "📋 نسخ معلومات السيرفر",
+    Callback = function()
+        setclipboard("Server: " .. game.GameId .. " | Player: " .. Players.LocalPlayer.Name)
+        Notify("Moon X Hub", "✓ تم نسخ معلومات السيرفر")
+    end
+})
+
+Notify("Moon X Hub", "✓ تم تحميل السكربت بنجاح\nMoon X Hub V2.0 جاهز للاستخدام", 5)
+-- ========== تبويب المتعة (Fun Tab) ==========
+local FunTab = Window:MakeTab({ 
+    Title = "🎮 المتعة", 
+    Icon = "rbxassetid://10747321072" 
+})
+
+local FunToggles = {}
+
+-- ========== قسم المؤثرات الصوتية ==========
+FunTab:AddSection({ Name = "🔊 مؤثرات صوتيه" })
+
+-- صوت عند الضغط
+local ClickSoundActive = false
+local function PlayClickSound()
+    local sound = Instance.new("Sound")
+    sound.SoundId = "rbxassetid://9120386436" -- صوت نقر
+    sound.Volume = 0.5
+    sound.Parent = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    sound:Play()
+    task.wait(0.3)
+    sound:Destroy()
+end
+
+FunTab:AddToggle({
+    Name = "🔊 صوت عند الضغط (زر الفأرة)",
+    Default = false,
+    Callback = function(state)
+        ClickSoundActive = state
+        if state then
+            local connection
+            connection = UserInputService.InputBegan:Connect(function(input)
+                if ClickSoundActive and input.UserInputType == Enum.UserInputType.MouseButton1 then
+                    PlayClickSound()
+                end
+            end)
+            -- حفظ الاتصال للايقاف
+            FunToggles.ClickSoundConnection = connection
+        else
+            if FunToggles.ClickSoundConnection then
+                FunToggles.ClickSoundConnection:Disconnect()
+                FunToggles.ClickSoundConnection = nil
+            end
+        end
+    end
+})
+
+-- صوت عند كتابة حرف
+local KeySoundActive = false
+local lastKeyTime = 0
+
+FunTab:AddToggle({
+    Name = "🎹 صوت عند الضغط على键盘 (أزرار لوحة المفاتيح)",
+    Default = false,
+    Callback = function(state)
+        KeySoundActive = state
+        if state then
+            local connection
+            connection = UserInputService.InputBegan:Connect(function(input)
+                if KeySoundActive and input.UserInputType == Enum.UserInputType.Keyboard then
+                    local now = tick()
+                    if now - lastKeyTime > 0.1 then
+                        lastKeyTime = now
+                        local sound = Instance.new("Sound")
+                        sound.SoundId = "rbxassetid://183922071" -- صوت كتابة
+                        sound.Volume = 0.3
+                        sound.Parent = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+                        sound:Play()
+                        task.wait(0.15)
+                        sound:Destroy()
+                    end
+                end
+            end)
+            FunToggles.KeySoundConnection = connection
+        else
+            if FunToggles.KeySoundConnection then
+                FunToggles.KeySoundConnection:Disconnect()
+                FunToggles.KeySoundConnection = nil
+            end
+        end
+    end
+})
+
+-- ========== قسم اهتزاز الشاشة ==========
+FunTab:AddSection({ Name = "📳 اهتزاز الشاشة" })
+
+local ShakeActive = false
+local ShakeIntensity = 5
+local OriginalCameraCFrame = workspace.CurrentCamera.CFrame
+
+local function ScreenShake()
+    while ShakeActive do
+        local intensity = ShakeIntensity / 100
+        local offsetX = (math.random() - 0.5) * intensity * 2
+        local offsetY = (math.random() - 0.5) * intensity * 2
+        local offsetZ = (math.random() - 0.5) * intensity
+        
+        workspace.CurrentCamera.CFrame = OriginalCameraCFrame * CFrame.new(offsetX, offsetY, offsetZ)
+        task.wait(0.02)
+    end
+    workspace.CurrentCamera.CFrame = OriginalCameraCFrame
+end
+
+FunTab:AddSlider({
+    Name = "💥 شدة الاهتزاز",
+    Min = 1,
+    Max = 30,
+    Default = 5,
+    Increment = 1,
+    Callback = function(value)
+        ShakeIntensity = value
+    end
+})
+
+FunTab:AddToggle({
+    Name = "📳 تفعيل اهتزاز الشاشة",
+    Default = false,
+    Callback = function(state)
+        ShakeActive = state
+        if state then
+            OriginalCameraCFrame = workspace.CurrentCamera.CFrame
+            task.spawn(ScreenShake)
+        else
+            workspace.CurrentCamera.CFrame = OriginalCameraCFrame
+        end
+    end
+})
+
+-- ========== قسم الألعاب ==========
+FunTab:AddSection({ Name = "🎲 ألعاب تسلية" })
+
+-- لعبة تخمين الرقم
+FunTab:AddButton({
+    Name = "🎯 العب: خمن الرقم",
+    Callback = function()
+        local secretNumber = math.random(1, 100)
+        local guessed = false
+        
+        Notify("🎯 خمن الرقم", "تم اختيار رقم بين 1 و 100، ابدأ بالتخمين!", 3)
+        
+        for i = 1, 10 do
+            local guess = tonumber(game:GetService("StarterGui"):SetCore("InputBox", {
+                Title = "خمن الرقم",
+                Text = "لديك " .. (10 - i + 1) .. " محاولات متبقية\nأدخل رقم بين 1 و 100:",
+                DefaultText = ""
+            }))
+            
+            if not guess then
+                Notify("🎯 خمن الرقم", "❌ تم الإلغاء!", 2)
+                return
+            end
+            
+            if guess == secretNumber then
+                Notify("🎯 خمن الرقم", "🎉 تهانينا! لقد خمنت الرقم " .. secretNumber .. " correctly!", 4)
+                guessed = true
+                break
+            elseif guess < secretNumber then
+                Notify("🎯 خمن الرقم", "📈 الرقم أكبر من " .. guess, 2)
+            else
+                Notify("🎯 خمن الرقم", "📉 الرقم أصغر من " .. guess, 2)
+            end
+        end
+        
+        if not guessed then
+            Notify("🎯 خمن الرقم", "💀 انتهت المحاولات! الرقم كان: " .. secretNumber, 3)
+        end
+    end
+})
+
+-- لعبة حجر ورقة مقص
+FunTab:AddButton({
+    Name = "✊ لعبة: حجر ✋ ورقة ✌️ مقص",
+    Callback = function()
+        local choices = {"حجر ✊", "ورقة ✋", "مقص ✌️"}
+        local botChoice = choices[math.random(1, 3)]
+        
+        local playerChoice = game:GetService("StarterGui"):SetCore("InputBox", {
+            Title = "حجر ورقة مقص",
+            Text = "اختر:\n1 - حجر ✊\n2 - ورقة ✋\n3 - مقص ✌️",
+            DefaultText = "1"
+        })
+        
+        if not playerChoice then
+            Notify("🎮 حجر ورقة مقص", "❌ تم الإلغاء!", 2)
+            return
+        end
+        
+        local choiceNum = tonumber(playerChoice)
+        local playerChoiceName = choices[choiceNum]
+        
+        if not playerChoiceName then
+            Notify("🎮 حجر ورقة مقص", "❌ اختيار غير صحيح!", 2)
+            return
+        end
+        
+        local result = ""
+        if choiceNum == 1 and botChoice == "مقص ✌️" then
+            result = "🎉 فزت!"
+        elseif choiceNum == 2 and botChoice == "حجر ✊" then
+            result = "🎉 فزت!"
+        elseif choiceNum == 3 and botChoice == "ورقة ✋" then
+            result = "🎉 فزت!"
+        elseif playerChoiceName == botChoice then
+            result = "🤝 تعادل!"
+        else
+            result = "💀 خسرت!"
+        end
+        
+        Notify("🎮 حجر ورقة مقص", "أنت: " .. playerChoiceName .. "\nالخص: " .. botChoice .. "\n" .. result, 5)
+    end
+})
+
+-- ========== قسم حركات مضحكة ==========
+FunTab:AddSection({ Name = "😂 حركات ونكات" })
+
+-- قائمة النكات
+local Jokes = {
+    "لماذا لا يشارك القمر في المحادثات؟ لأنه دايماً هادي! 🌙",
+    "شو اسم أقوى جوّال؟ تلفون! 📱",
+    "مرة واحد غبي راح للطبيب قاله: دكتور أنا بحس حالي نملة! قاله: ليه جاي عندي؟ روح عند الصيدلي! 🐜",
+    "شو الفرق بين البرتقالة والموزة؟ البرتقالة بتتقشر والموزة بتتفسيخ! 🍊🍌",
+    "مرة واحد مصري سألوه: ليه بتشرب ماية كتير؟ قال: عشان ما أعطشش! 💧",
+    "شو اسم أثقل شيء في العالم؟ ضمير التاجر! 💰"
+}
+
+FunTab:AddButton({
+    Name = "😂 نكتة عشوائية",
+    Callback = function()
+        local randomJoke = Jokes[math.random(1, #Jokes)]
+        Notify("😂 نكتة العصر", randomJoke, 5)
+    end
+})
+
+-- حركة اهتزاز الشخصية
+FunTab:AddButton({
+    Name = "💃 جعل الشخصية ترقص",
+    Callback = function()
+        local character = LocalPlayer.Character
+        if character and character:FindFirstChild("Humanoid") then
+            local humanoid = character.Humanoid
+            local OriginalWalkSpeed = humanoid.WalkSpeed
+            local OriginalJumpPower = humanoid.JumpPower
+            
+            humanoid.WalkSpeed = 50
+            humanoid.JumpPower = 80
+            
+            for i = 1, 5 do
+                humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+                task.wait(0.3)
+            end
+            
+            humanoid.WalkSpeed = OriginalWalkSpeed
+            humanoid.JumpPower = OriginalJumpPower
+            Notify("💃 رقصة", "انتهت الرقصة! 💃", 2)
+        end
+    end
+})
+
+-- تكبير الرأس
+FunTab:AddButton({
+    Name = "🤯 تكبير الرأس",
+    Callback = function()
+        local character = LocalPlayer.Character
+        if character and character:FindFirstChild("Head") then
+            local head = character.Head
+            local originalSize = head.Size
+            head.Size = Vector3.new(originalSize.X * 2, originalSize.Y * 2, originalSize.Z * 2)
+            task.wait(2)
+            head.Size = originalSize
+            Notify("🤯 تكبير الرأس", "رجع الرأس طبيعي!", 2)
+        end
+    end
+})
+
+-- ========== قسم سبام الشات ==========
+FunTab:AddSection({ Name = "💬 سبام الشات" })
+
+local ChatSpamActive = false
+local ChatSpamMessages = {"🔥", "🎮", "😂", "Moon X Hub", "⚡"}
+local ChatSpamSpeed = 1
+
+FunTab:AddTextBox({
+    Name = "الرسائل (افصل بينها بفاصلة ,)",
+    PlaceholderText = "نص1,نص2,نص3",
+    Callback = function(value)
+        if value ~= "" then
+            local msgs = {}
+            for msg in string.gmatch(value, "([^,]+)") do
+                table.insert(msgs, msg)
+            end
+            if #msgs > 0 then
+                ChatSpamMessages = msgs
+            end
+        end
+    end
+})
+
+FunTab:AddSlider({
+    Name = "⚡ سرعة سبام الشات",
+    Min = 1,
+    Max = 50,
+    Default = 5,
+    Increment = 1,
+    Callback = function(value)
+        ChatSpamSpeed = value
+    end
+})
+
+local ChatSpamRunning = false
+
+FunTab:AddToggle({
+    Name = "💬 تفعيل سبام الشات",
+    Default = false,
+    Callback = function(state)
+        ChatSpamRunning = state
+        if state then
+            task.spawn(function()
+                while ChatSpamRunning do
+                    for _, msg in ipairs(ChatSpamMessages) do
+                        if not ChatSpamRunning then break end
+                        pcall(function()
+                            game:GetService("ReplicatedStorage"):WaitForChild("DefaultChatSystemChatEvents"):WaitForChild("SayMessageRequest"):FireServer(msg, "All")
+                        end)
+                        task.wait(1 / ChatSpamSpeed)
+                    end
+                end
+            end)
+            Notify("💬 سبام الشات", "✓ تم التشغيل", 1)
+        else
+            Notify("💬 سبام الشات", "✓ تم الإيقاف", 1)
+        end
+    end
+})
+
+-- زر ايقاف سبام الشات المنفصل
+FunTab:AddButton({
+    Name = "⏹️ إيقاف سبام الشات",
+    Callback = function()
+        ChatSpamRunning = false
+        Notify("💬 سبام الشات", "✓ تم الإيقاف", 1)
+    end
+})
+
+Notify("🎮 تب المتعة", "✓ تم تحميل العاب وتسلية!", 2)
+
